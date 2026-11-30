@@ -21,7 +21,7 @@ import java.util.List;
 public class NotesViewModelTest {
 
     /**
-     * LiveData.setValue() exige normalement le thread principal Android.
+     *  LiveData.setValue() exige normalement le thread principal Android.
      * Cette règle remplace l'exécuteur d'Architecture Components par un exécuteur synchrone.
      */
    /* @Rule
