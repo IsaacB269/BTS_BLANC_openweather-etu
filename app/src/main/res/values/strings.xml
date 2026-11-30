@@ -15,4 +15,6 @@
     <string name="meteo_pas_chargee">Les données météo ne sont pas encore chargées</string>
     <string name="format_temperature">%1$.1f °C</string>
     <string name="format_details">%1$s · humidité %2$d&#160;%%</string>
+
+    <string name="avis">Avis</string>
 </resources>

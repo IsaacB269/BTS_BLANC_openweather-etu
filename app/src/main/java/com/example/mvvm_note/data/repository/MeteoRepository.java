@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.mvvm_note.BuildConfig;
 import com.example.mvvm_note.data.api.OpenWeatherService;
+import com.example.mvvm_note.data.model.AirPollution;
 import com.example.mvvm_note.data.model.Forecast;
 import com.example.mvvm_note.data.model.Weather;
 
@@ -16,6 +17,7 @@ import javax.inject.Singleton;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import com.example.mvvm_note.data.model.AirPollution;
 
 @Singleton
 public class MeteoRepository {
@@ -39,9 +41,16 @@ public class MeteoRepository {
         return meteo;
     }
 
+    public LiveData<AirPollution> getAirPollution() {
+        return airPollution;
+    }
+
     public LiveData<Forecast> getPrevisions() {
         return previsions;
     }
+
+    private final MutableLiveData<AirPollution> airPollution =
+            new MutableLiveData<>();
     public LiveData<String> getErreur() {
         return erreur;
     }
@@ -105,6 +114,33 @@ public class MeteoRepository {
             @Override
             public void onFailure(Call<Forecast> call,
                                   Throwable t) {
+                erreur.setValue("Échec réseau : " + t.getMessage());
+            }
+        });
+
+    }
+
+    public void chargerQualiteAir(double lat, double lon) {
+        //Préparer la requête
+        Call<AirPollution> call = service.getAirPollution(
+                lat, lon, BuildConfig.OWM_API_KEY);
+
+        //L'envoyer en arrière-plan
+        call.enqueue(new Callback<AirPollution>() {
+
+            @Override
+            public void onResponse(Call<AirPollution> call,
+                                   Response<AirPollution> response) {
+                if (response.isSuccessful() && response.body() != null
+                        && response.body().getPremiereMesure() != null) {
+                    airPollution.setValue(response.body());
+                } else {
+                    erreur.setValue("Qualité de l'air : erreur " + response.code());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<AirPollution> call, Throwable t) {
                 erreur.setValue("Échec réseau : " + t.getMessage());
             }
         });

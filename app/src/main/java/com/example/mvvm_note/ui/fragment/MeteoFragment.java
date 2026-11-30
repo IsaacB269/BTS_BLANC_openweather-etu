@@ -13,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
 import com.example.mvvm_note.R;
+import com.example.mvvm_note.data.model.QualiteAir;
 import com.example.mvvm_note.data.model.Weather;
 import com.example.mvvm_note.databinding.FragmentMeteoBinding;
 import com.example.mvvm_note.viewmodel.MeteoViewModel;
@@ -86,8 +87,27 @@ public class MeteoFragment extends Fragment {
                     MeteoFragmentDirections.actionMeteoFragmentToMeteoDetailsFragment(temp);
             NavHostFragment.findNavController(this).navigate(action);
         });
+        // observation de la qualité de l'air
+        viewModel.getAirPollution().observe(getViewLifecycleOwner(), airPollution -> {
+            if (airPollution != null && airPollution.getPremiereMesure() != null) {
+                int aqi = airPollution.getPremiereMesure().getMain().getIndice();
+                double pm25 = airPollution.getPremiereMesure().getComponents().getPm25();
+
+                QualiteAir qualite = QualiteAir.depuisIndice(aqi);
+                String libelle = (qualite != null) ? qualite.getLibelle() : "Inconnu";
+
+                binding.textQualiteAir.setText("Indice : " + libelle);
+                binding.textPm25.setText("PM2,5 : " + pm25 + " µg/m³");
+            }
+        });
+
+        binding.buttonAvis.setOnClickListener(v -> {
+            NavDirections action = MeteoFragmentDirections.actionMeteoFragmentToAvisSeanceFragment();
+            NavHostFragment.findNavController(this).navigate(action);
+        }); //clique sur le bouton avis
 
     }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
